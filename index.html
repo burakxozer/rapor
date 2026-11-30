@@ -1,0 +1,1141 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naula Projects | Günlük Rapor v1.0</title>
+<style>
+* { box-sizing: border-box; }
+:root {
+  --navy: #08065c;
+  --red: #ff3030;
+  --accent: #7774ff;
+}
+body {
+  margin: 0;
+  background: #10141e;
+  color: #edf0f7;
+  font-family: Arial, sans-serif;
+}
+.topbar {
+  padding: 18px 24px;
+  background: #171d2a;
+  border-bottom: 1px solid #303747;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.brand { font-size: 21px; font-weight: bold; }
+.version { font-size: 12px; color: #9ca5ba; margin-top: 5px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+  cursor: pointer;
+  background: #2a3244;
+  border: 1px solid #414b60;
+  border-radius: 8px;
+  padding: 11px 14px;
+  color: white;
+  font-weight: bold;
+}
+button:hover { filter: brightness(1.15); }
+button:disabled { opacity: .5; cursor: wait; }
+.primary { background: #5552db; border-color: #7774ff; }
+.danger { color: #ffb4b4; }
+.workspace {
+  display: grid;
+  grid-template-columns: 370px minmax(0, 1fr);
+  min-height: calc(100vh - 90px);
+}
+.sidebar {
+  background: #171d2a;
+  padding: 18px;
+  border-right: 1px solid #303747;
+}
+.panel {
+  border: 1px solid #343d50;
+  background: #1c2332;
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+.panel h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #bdc5d5;
+  margin: 12px 0 6px;
+}
+input, textarea, select {
+  width: 100%;
+  background: #111622;
+  border: 1px solid #3c465b;
+  border-radius: 7px;
+  color: #fff;
+  padding: 11px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  color-scheme: dark;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+}
+textarea { min-height: 115px; resize: vertical; line-height: 1.5; }
+input[type=file] { font-size: 12px; }
+.hint { color: #a3adc1; font-size: 12px; line-height: 1.5; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.image-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.image-control img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+}
+.preview {
+  min-width: 0;
+  padding: 22px;
+  overflow: auto;
+}
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.preview-toolbar select { width: auto; }
+#status { color: #a5b6cc; font-size: 12px; margin-top: 12px; }
+#pages {
+  width: max-content;
+  margin: 0 auto;
+}
+.page {
+  background: #fff;
+  color: #111;
+  width: 210mm;
+  height: 296mm;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 7px 24px #0005;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.report-header {
+  height: 81mm;
+  flex: none;
+  background: var(--navy);
+  color: white;
+  position: relative;
+  padding: 3mm 5mm 0;
+}
+.report-date {
+  height: 13mm;
+  text-align: right;
+  font-family: "Times New Roman", serif;
+  font-size: 17pt;
+  font-weight: bold;
+  line-height: 1;
+}
+.report-date small {
+  display: block;
+  font: bold 10pt Arial, sans-serif;
+  margin-top: 2px;
+}
+.report-title {
+  font: bold 36pt Arial, sans-serif;
+  color: var(--red);
+  text-align: center;
+  white-space: nowrap;
+  margin: 1mm 0 2mm;
+}
+.project-row {
+  display: flex;
+  height: 45mm;
+  align-items: center;
+  gap: 5mm;
+}
+.project-image {
+  width: 55mm;
+  height: 45mm;
+  flex: none;
+  object-fit: contain;
+}
+.project-info {
+  min-width: 0;
+  flex: 1;
+  text-align: center;
+  font-family: "Times New Roman", serif;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.project-name { font-size: 24pt; }
+.project-address { font-size: 21pt; margin-top: 2mm; }
+.report-body {
+  flex: 1;
+  min-height: 0;
+  padding: 4mm 6mm;
+  overflow: hidden;
+}
+.report-section { margin-bottom: 5mm; }
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font: 16pt Arial, sans-serif;
+  color: #333;
+  margin: 0 0 2mm;
+}
+.section-heading svg {
+  height: 8mm;
+  width: 8mm;
+  flex: none;
+}
+.report-list {
+  font: bold 14pt/1.3 "Times New Roman", serif;
+  padding-left: 11mm;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-list li { margin-bottom: 1mm; }
+.report-footer {
+  flex: none;
+  height: 24mm;
+  padding: 2mm 5mm;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.report-footer img {
+  width: 70mm;
+  height: 20mm;
+  object-fit: contain;
+}
+.cont-header {
+  flex: none;
+  background: var(--navy);
+  color: #fff;
+  padding: 5mm 6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8mm;
+}
+.cont-header strong { font-size: 18pt; }
+.cont-header small {
+  display: block;
+  margin-top: 2mm;
+  font-size: 11pt;
+  overflow-wrap: anywhere;
+}
+.cont-date {
+  text-align: right;
+  font-size: 12pt;
+  flex: none;
+}
+.photo-body {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 4mm;
+  padding: 5mm 6mm;
+  flex: 1;
+  min-height: 0;
+}
+.photo-slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.photo-slot img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 0;
+  object-fit: contain;
+}
+.photo-caption {
+  flex: none;
+  font: bold 12pt/1.25 "Times New Roman", serif;
+  text-align: center;
+  margin-top: 2mm;
+  overflow-wrap: anywhere;
+}
+.photo-item {
+  border: 1px solid #3c465b;
+  border-radius: 8px;
+  margin-top: 10px;
+  padding: 8px;
+}
+.photo-item img {
+  width: 100%;
+  height: 130px;
+  object-fit: contain;
+  background: #10141e;
+  border-radius: 5px;
+}
+.photo-item .actions { margin-top: 8px; }
+.photo-item button { font-size: 12px; padding: 7px 10px; }
+.photo-item input { font-size: 12px; margin-top: 6px; }
+@media (max-width: 850px) {
+  .workspace { grid-template-columns: 1fr; }
+  .sidebar { border-right: none; }
+  .preview { padding: 10px; }
+  .topbar { padding: 15px; }
+}
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    width: 210mm;
+  }
+  .topbar, .sidebar, .preview-toolbar { display: none !important; }
+  .workspace, .preview, #pages {
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    zoom: 1 !important;
+  }
+  .page {
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+  .page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="brand">NAULA PROJECTS</div>
+    <div class="version">Günlük Rapor Yönetimi · v1.0</div>
+  </div>
+  <div class="actions">
+    <button id="newReport">Yeni rapor</button>
+    <button id="backup">Yedek indir</button>
+    <button id="restore">Yedek yükle</button>
+    <button class="primary" id="print">PDF Oluştur</button>
+  </div>
+</header>
+
+<div class="workspace">
+<aside class="sidebar">
+
+  <section class="panel">
+    <h2>01 — Proje Bilgileri</h2>
+    <label>Tarih</label>
+    <input type="date" id="date">
+    <label>Proje adı</label>
+    <input id="project" placeholder="Residence - 1">
+    <label>Mahalle</label>
+    <input id="district" placeholder="Şekerhane">
+    <div class="fields">
+      <div><label>Ada</label><input id="block" placeholder="258"></div>
+      <div><label>Parsel</label><input id="parcel" placeholder="297"></div>
+    </div>
+    <label>Proje görseli</label>
+    <input type="file" id="projectUpload" accept="image/*">
+    <div id="projectThumb"></div>
+    <label>Şirket logosu</label>
+    <input type="file" id="logoUpload" accept="image/*">
+    <div id="logoThumb"></div>
+    <p class="hint">Şeffaf arka planlı PNG kullanılması önerilir.</p>
+  </section>
+
+  <section class="panel">
+    <h2>02 — Yapılan İşler</h2>
+    <textarea id="works" placeholder="+14.70 tabliyede nervür kiriş demir işçiliği devam ediyor.&#10;+14.70 kolonları kapatılmaya devam ediyor."></textarea>
+    <p class="hint">Her yeni satır ayrı bir madde olarak yazılır.</p>
+  </section>
+
+  <section class="panel">
+    <h2>03 — Puantaj</h2>
+    <textarea id="staff" placeholder="5 Kalıpçı&#10;11 Demirci&#10;4 Duvarcı"></textarea>
+    <div class="hint" id="staffTotal"></div>
+  </section>
+
+  <section class="panel">
+    <h2>04 — Notlar</h2>
+    <textarea id="notes" placeholder="Şantiye ile ilgili tespitler, eksiklikler ve önemli notlar..."></textarea>
+    <p class="hint">Her yeni satır ayrı bir madde olarak yazılır.</p>
+  </section>
+
+  <section class="panel">
+    <h2>05 — Şantiye Fotoğrafları</h2>
+    <label>Sayfa düzeni</label>
+    <select id="photosPerPage">
+      <option value="1">Sayfada 1 büyük fotoğraf</option>
+      <option value="2" selected>Sayfada 2 fotoğraf</option>
+    </select>
+    <label>Fotoğraf yükle</label>
+    <input type="file" id="photoUpload" accept="image/*" multiple>
+    <p class="hint" id="photoCount">0 fotoğraf</p>
+    <div id="photoList"></div>
+  </section>
+  <div id="status">Hazır</div>
+</aside>
+
+<main class="preview" id="preview">
+  <div class="preview-toolbar">
+    <div>
+      <strong>Rapor önizleme</strong>
+      <div class="hint" id="pageCount"></div>
+    </div>
+    <select id="zoom">
+      <option value="fit">Ekrana sığdır</option>
+      <option value=".5">%50</option>
+      <option value=".75">%75</option>
+      <option value="1">%100</option>
+    </select>
+  </div>
+  <div id="pages"></div>
+</main>
+</div>
+
+<input type="file" id="backupInput" accept=".json" hidden>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const fields = [
+  "date", "project", "district", "block", "parcel",
+  "works", "staff", "notes", "photosPerPage"
+];
+
+function today() {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+const defaults = () => ({
+  date: today(),
+  project: "",
+  district: "",
+  block: "",
+  parcel: "",
+  works: "",
+  staff: "",
+  notes: "",
+  photosPerPage: "2",
+  projectImage: "",
+  logo: "",
+  photos: []
+});
+
+let state = defaults();
+let db = null;
+let saveTimer;
+let renderTimer;
+let saving = Promise.resolve();
+let busy = false;
+let initialized = false;
+
+function status(message) {
+  $("status").textContent = message;
+}
+
+function node(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function dateInfo() {
+  const d = new Date((state.date || today()) + "T12:00:00");
+  const valid = Number.isFinite(d.getTime()) ? d : new Date();
+  return {
+    date: valid.toLocaleDateString("tr-TR", {
+      day:"2-digit", month:"2-digit", year:"numeric"
+    }),
+    day: valid.toLocaleDateString("tr-TR", {
+      weekday:"long"
+    }).toLocaleUpperCase("tr-TR")
+  };
+}
+
+function address() {
+  const land = [state.block, state.parcel].filter(Boolean).join("/");
+  const value = [state.district, land].filter(Boolean).join(" ");
+  return value ? "(" + value + ")" : "";
+}
+
+function lines(text) {
+  return String(text || "").split(/\r?\n/)
+    .map(s => s.trim().replace(/^•\s*/, ""))
+    .filter(Boolean);
+}
+
+function validImage(value) {
+  return typeof value === "string" &&
+    /^data:image\/(png|jpeg|jpg|webp|gif|bmp|avif);base64,/i.test(value);
+}
+
+function makeImage(src, cls) {
+  const img = node("img", cls);
+  img.alt = "";
+  if (validImage(src)) img.src = src;
+  return img;
+}
+
+function header() {
+  const h = node("div", "report-header");
+  const d = dateInfo();
+  const date = node("div", "report-date", d.date);
+  date.append(node("small", "", d.day));
+  h.append(date, node("div", "report-title", "GÜNLÜK RAPOR"));
+
+  const row = node("div", "project-row");
+  if (state.projectImage) {
+    row.append(makeImage(state.projectImage, "project-image"));
+  }
+
+  const info = node("div", "project-info");
+  info.append(
+    node("div", "project-name", state.project),
+    node("div", "project-address", address())
+  );
+  row.append(info);
+  h.append(row);
+  return h;
+}
+
+function continuationHeader(title) {
+  const h = node("div", "cont-header");
+  const info = node("div");
+  info.append(
+    node("strong", "", title),
+    node("small", "", [state.project,address()].filter(Boolean).join(" "))
+  );
+  const d = dateInfo();
+  const date = node("div", "cont-date", d.date);
+  date.append(node("small", "", d.day));
+  h.append(info, date);
+  return h;
+}
+
+function footer() {
+  const f = node("footer", "report-footer");
+  if (state.logo) f.append(makeImage(state.logo));
+  return f;
+}
+
+const icons = {
+  works: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="16" cy="16" r="13" fill="none" stroke="#19b63c" stroke-width="3"/>
+    <path d="M8 16l5 5L25 9" fill="none" stroke="#19b63c" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+  staff: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 23V16a12 12 0 0124 0v7l3 2v3H1v-3z" fill="#ffdc4c" stroke="#c8a839"/>
+    <path d="M16 4v13" stroke="#d4ad2d" stroke-width="2"/>
+    </svg>`,
+  notes: `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="3" width="23" height="27" rx="2" fill="#f7f7f7" stroke="#555" stroke-width="2"/>
+    <path d="M8 9h14M8 14h14M8 19h14M8 24h10" stroke="#555" stroke-width="2"/>
+    </svg>`
+};
+
+function section(body, type, title) {
+  const s = node("section", "report-section");
+  s.dataset.type = type;
+  const heading = node("div", "section-heading");
+  heading.innerHTML = icons[type];
+  heading.append(node("span", "", title));
+  const list = node("ul", "report-list");
+  s.append(heading, list);
+  body.append(s);
+  return list;
+}
+
+function createTextPage(first) {
+  const p = node("article", "page");
+  const b = node("div", "report-body");
+  p.append(
+    first ? header() : continuationHeader("GÜNLÜK RAPOR — DEVAM"),
+    b,
+    footer()
+  );
+  $("pages").append(p);
+  return b;
+}
+
+function fits(body) {
+  return body.scrollHeight <= body.clientHeight + 1;
+}
+
+function render() {
+  const pages = $("pages");
+  pages.style.zoom = "1";
+  pages.replaceChildren();
+
+  let body = createTextPage(true);
+
+  const groups = [
+    ["works", "Yapılan İşler:", lines(state.works)],
+    ["staff", "Puantaj:", lines(state.staff)],
+    ["notes", "Notlar:", lines(state.notes)]
+  ];
+
+  for (const [type, title, entries] of groups) {
+    if (!entries.length) {
+      const list = section(body, type, title);
+      if (!fits(body)) {
+        list.parentElement.remove();
+        body = createTextPage(false);
+        section(body, type, title);
+      }
+      continue;
+    }
+
+    for (const entry of entries) {
+      let remaining = entry;
+
+      while (remaining.length) {
+        let current = body.lastElementChild;
+        let list = current && current.dataset.type === type
+          ? current.querySelector("ul")
+          : section(body, type, title);
+
+        const li = node("li", "", remaining);
+        list.append(li);
+
+        if (fits(body)) {
+          remaining = "";
+          continue;
+        }
+
+        li.remove();
+
+        if (!list.children.length) list.parentElement.remove();
+
+        if (body.children.length) {
+          body = createTextPage(false);
+          continue;
+        }
+
+        list = section(body, type, title);
+        const part = node("li");
+        list.append(part);
+
+        let low = 1, high = remaining.length, best = 0;
+
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          part.textContent = remaining.slice(0, mid);
+          if (fits(body)) {
+            best = mid;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
+        }
+
+        if (!best) best = 1;
+        const space = remaining.lastIndexOf(" ", best - 1);
+        if (space > best * .7) best = space;
+
+        part.textContent = remaining.slice(0, best).trim();
+        remaining = remaining.slice(best).trimStart();
+
+        if (remaining) body = createTextPage(false);
+      }
+    }
+  }
+
+  const perPage = state.photosPerPage === "1" ? 1 : 2;
+
+  for (let i = 0; i < state.photos.length; i += perPage) {
+    const items = state.photos.slice(i, i + perPage);
+    const page = node("article", "page");
+    const photoBody = node("div", "photo-body");
+    photoBody.style.gridTemplateRows =
+      `repeat(${items.length}, minmax(0, 1fr))`;
+
+    for (const item of items) {
+      const slot = node("div", "photo-slot");
+      slot.append(makeImage(item.src));
+
+      if (item.caption) {
+        slot.append(node("div", "photo-caption", item.caption));
+      }
+
+      photoBody.append(slot);
+    }
+
+    page.append(
+      continuationHeader("ŞANTİYE FOTOĞRAFLARI"),
+      photoBody,
+      footer()
+    );
+
+    pages.append(page);
+  }
+
+  $("pageCount").textContent = pages.children.length + " A4 sayfa";
+  $("photoCount").textContent = state.photos.length + " fotoğraf";
+
+  let total = 0;
+  for (const line of lines(state.staff)) {
+    const match = line.match(/^(\d+)/);
+    if (match) total += Number(match[1]);
+  }
+  $("staffTotal").textContent = "Toplam personel: " + total;
+  applyZoom();
+}
+
+function applyZoom() {
+  const val = $("zoom").value;
+  const available = Math.max(100, $("preview").clientWidth - 46);
+  const zoom = val === "fit" ? Math.min(1, available / 794) : Number(val);
+  $("pages").style.zoom = String(zoom);
+}
+
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, 90);
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("NaulaDailyReportV1", 1);
+
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains("reports")) {
+        database.createObjectStore("reports");
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function readDraft() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("reports", "readonly");
+    const request = tx.objectStore("reports").get("draft");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function save() {
+  if (!db) {
+    status("Otomatik kayıt kullanılamıyor. Yedek indir.");
+    return Promise.resolve();
+  }
+
+  const snapshot = structuredClone(state);
+
+  saving = saving.catch(() => {}).then(() =>
+    new Promise((resolve, reject) => {
+      const tx = db.transaction("reports", "readwrite");
+      tx.objectStore("reports").put(snapshot, "draft");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    })
+  ).then(() => {
+    status("Otomatik kaydedildi · " +
+      new Date().toLocaleTimeString("tr-TR"));
+  }).catch(() => {
+    status("Kayıt başarısız. Yedek indirerek verilerini koru.");
+  });
+
+  return saving;
+}
+
+function changed() {
+  scheduleRender();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 450);
+}
+
+function syncForm() {
+  for (const field of fields) {
+    $(field).value = state[field];
+  }
+  renderThumbnails();
+  renderPhotoList();
+  render();
+}
+
+function fileData(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function processImage(file, compress) {
+  const src = await fileData(file);
+
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+
+  if (!compress && validImage(src)) return src;
+
+  const scale = Math.min(1, 2400 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+
+  const ctx = canvas.getContext("2d");
+
+  if (compress) {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+  return compress
+    ? canvas.toDataURL("image/jpeg", .90)
+    : canvas.toDataURL("image/png");
+}
+
+function setBusy(value) {
+  busy = value;
+  for (const id of [
+    "print", "newReport", "restore", "backup",
+    "photoUpload", "projectUpload", "logoUpload"
+  ]) $(id).disabled = value;
+}
+
+function renderThumbnails() {
+  for (const [field, target] of [
+    ["projectImage", "projectThumb"], ["logo", "logoThumb"]
+  ]) {
+    const container = $(target);
+    container.replaceChildren();
+
+    if (!state[field]) continue;
+
+    const wrap = node("div", "image-control");
+    const remove = node("button", "danger", "Kaldır");
+
+    remove.onclick = () => {
+      if (busy) return;
+      state[field] = "";
+      renderThumbnails();
+      changed();
+    };
+
+    wrap.append(makeImage(state[field]), remove);
+    container.append(wrap);
+  }
+}
+
+function renderPhotoList() {
+  const list = $("photoList");
+  list.replaceChildren();
+
+  state.photos.forEach((photo, index) => {
+    const item = node("div", "photo-item");
+    item.append(makeImage(photo.src));
+
+    const caption = node("input");
+    caption.placeholder = "Fotoğraf açıklaması (isteğe bağlı)";
+    caption.maxLength = 180;
+    caption.value = photo.caption || "";
+
+    caption.oninput = () => {
+      photo.caption = caption.value;
+      changed();
+    };
+
+    const buttons = node("div", "actions");
+
+    const up = node("button", "", "↑");
+    const down = node("button", "", "↓");
+    const remove = node("button", "danger", "Sil");
+
+    up.disabled = index === 0;
+    down.disabled = index === state.photos.length-1;
+
+    function move(direction) {
+      if (busy) return;
+      const next = index + direction;
+      if (next < 0 || next >= state.photos.length) return;
+      [state.photos[index], state.photos[next]] =
+        [state.photos[next], state.photos[index]];
+      renderPhotoList();
+      changed();
+    }
+
+    up.onclick = () => move(-1);
+    down.onclick = () => move(1);
+    remove.onclick = () => {
+      if (busy) return;
+      state.photos.splice(index,1);
+      renderPhotoList();
+      changed();
+    };
+
+    buttons.append(
+      node("span", "hint", "#" + (index+1)),
+      up, down, remove
+    );
+
+    item.append(caption, buttons);
+    list.append(item);
+  });
+}
+
+for (const [id, field] of [
+  ["projectUpload","projectImage"], ["logoUpload","logo"]
+]) {
+  $(id).onchange = async () => {
+    const file = $(id).files[0];
+    if (!file || busy) return;
+
+    setBusy(true);
+
+    try {
+      state[field] = await processImage(file, false);
+      renderThumbnails();
+      render();
+      await save();
+    } catch {
+      alert("Görsel okunamadı. PNG veya JPG olarak tekrar yükleyin.");
+    } finally {
+      $(id).value = "";
+      setBusy(false);
+    }
+  };
+}
+
+$("photoUpload").onchange = async () => {
+  const files = Array.from($("photoUpload").files);
+  if (!files.length || busy) return;
+
+  setBusy(true);
+  let failed = 0;
+
+  for (let i = 0; i < files.length; i++) {
+    status(`Fotoğraflar işleniyor: ${i+1}/${files.length}`);
+    try {
+      const src = await processImage(files[i], true);
+      state.photos.push({src, caption:""});
+    } catch {
+      failed++;
+    }
+  }
+
+  $("photoUpload").value = "";
+  renderPhotoList();
+  render();
+  await save();
+  setBusy(false);
+
+  if (failed) alert(`${failed} fotoğraf okunamadı.`);
+};
+
+for (const field of fields) {
+  $(field).addEventListener("input", () => {
+    state[field] = $(field).value;
+    changed();
+  });
+}
+
+$("newReport").onclick = async () => {
+  if (busy) return;
+
+  if (!confirm(
+    "Günlük işler, puantaj, notlar ve şantiye fotoğrafları temizlenecek. Proje bilgileri ve logolar korunacak. Devam edilsin mi?"
+  )) return;
+
+  state.date = today();
+  state.works = "";
+  state.staff = "";
+  state.notes = "";
+  state.photos = [];
+
+  syncForm();
+  await save();
+};
+
+function safeFilename(value) {
+  return String(value || "Proje")
+    .replace(/[\\/:*?"<>|]/g, "-")
+    .trim() || "Proje";
+}
+
+$("backup").onclick = () => {
+  const blob = new Blob(
+    [JSON.stringify(state)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = node("a");
+
+  link.href = url;
+  link.download =
+    safeFilename(state.project) + "_" + state.date + "_yedek.json";
+
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+function validateDraft(data) {
+  if (!data || typeof data !== "object") {
+    throw new Error("Geçersiz yedek");
+  }
+
+  const result = defaults();
+
+  for (const field of fields) {
+    if (typeof data[field] === "string") {
+      result[field] = data[field];
+    }
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(result.date)) {
+    result.date = today();
+  }
+
+  result.photosPerPage = result.photosPerPage === "1" ? "1" : "2";
+
+  for (const field of ["logo","projectImage"]) {
+    if (validImage(data[field])) result[field] = data[field];
+  }
+
+  if (Array.isArray(data.photos)) {
+    result.photos = data.photos
+      .filter(p => p && validImage(p.src))
+      .map(p => ({
+        src: p.src,
+        caption: String(p.caption || "").slice(0,180)
+      }));
+  }
+
+  return result;
+}
+
+$("restore").onclick = () => $("backupInput").click();
+
+$("backupInput").onchange = async () => {
+  const file = $("backupInput").files[0];
+  if (!file) return;
+
+  try {
+    const imported = validateDraft(JSON.parse(await file.text()));
+    if (confirm("Mevcut taslağın yerine yedek yüklensin mi?")) {
+      state = imported;
+      syncForm();
+      await save();
+    }
+  } catch {
+    alert("Yedek dosyası geçersiz veya okunamıyor.");
+  } finally {
+    $("backupInput").value = "";
+  }
+};
+
+let oldTitle = document.title;
+
+$("print").onclick = async () => {
+  if (busy) return;
+  setBusy(true);
+
+  try {
+    clearTimeout(renderTimer);
+    render();
+    await save();
+
+    await Promise.all(
+      Array.from($("pages").querySelectorAll("img"))
+        .map(img => img.decode())
+    );
+
+    if (document.fonts) await document.fonts.ready;
+
+    oldTitle = document.title;
+    document.title =
+      safeFilename(state.project) + "_" +
+      dateInfo().date + "_Gunluk_Rapor";
+
+    window.print();
+
+  } catch {
+    alert("PDF hazırlanamadi. Yüklenen görselleri kontrol edin.");
+  } finally {
+    setBusy(false);
+  }
+};
+
+window.addEventListener("afterprint", () => {
+  document.title = oldTitle;
+  applyZoom();
+});
+
+$("zoom").onchange = applyZoom;
+window.addEventListener("resize", applyZoom);
+
+document.addEventListener("visibilitychange", () => {
+  if (initialized && document.visibilityState === "hidden") {
+    clearTimeout(saveTimer);
+    save();
+  }
+});
+
+async function init() {
+  setBusy(true);
+
+  try {
+    db = await openDB();
+    const draft = await readDraft();
+    if (draft) state = validateDraft(draft);
+    status("Otomatik kayıt aktif.");
+  } catch {
+    status("Tarayıcıda kayıt kullanılamıyor. Yedek indirin.");
+  }
+
+  syncForm();
+  initialized = true;
+  setBusy(false);
+}
+
+init();
+</script>
+</body>
+</html>
